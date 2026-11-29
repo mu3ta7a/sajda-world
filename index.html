@@ -931,7 +931,7 @@ if('serviceWorker' in navigator&&!window.SajdaApp)addEventListener('load',()=>na
 
 <script>
 /* page-per-screen pager */
-(function(){let P=[],cur=0,busy=false,started=false;const ICONS=['🏠','🎂','💞','🎆','✉️','🌙','🎬','🎵'];
+(function(){let P=[],cur=0,busy=false,started=false;const ICONS=['🏠','🎂','💞','🥂','✉️','🌙','🎬','🎵'];
 function sec(){return [...document.querySelectorAll('body>section')]}
 function go(i,force){if((busy&&!force)||i<0||i>=P.length||i===cur)return;busy=true;P.forEach((p,k)=>{if(k!==cur&&k!==i){p.classList.remove('pgon')}});const o=P[cur],n=P[i];
  document.querySelectorAll('video').forEach(v=>v.pause());try{if(i!==P.indexOf(document.getElementById('days')))document.getElementById('odAudio').pause()}catch(e){}
