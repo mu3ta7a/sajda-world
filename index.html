@@ -1319,8 +1319,7 @@ $('lb').addEventListener('touchend',e=>{const t=e.changedTouches[0];const dx=t.c
  if(Math.abs(dx)<14&&Math.abs(dy)<14&&(e.target.id==='lb'||e.target.id==='lbImg')){const now=Date.now();if(now-lbLT<340){lbLT=0;closeLb();return}lbLT=now}},{passive:true});
 if(typeof openAdm==='function'&&!openAdm._amS){const _o=openAdm;openAdm=function(){const r=_o.apply(this,arguments);setTimeout(amSaveBar,80);return r};openAdm._amS=1}
 </script>
-<script>
-(function(){
+<script>(function(){
 const LS=localStorage,K='sg_bio',API='https://sajda-bio.mostafagomaa457.workers.dev/b';
 const SALT=new TextEncoder().encode('sagda-world-bio-unlock-v2');
 const ok=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.crypto&&crypto.subtle&&location.protocol==='https:');
@@ -1378,9 +1377,9 @@ function show(){const on=supp&&ok(),en=on&&!!rec();const a=$('bioBtn'),b=$('bioV
   if(hideL)$('kp').style.setProperty('display','none','important');else $('kp').style.removeProperty('display');$('pass').style.display=hideL?'none':'';if(la)la.style.display=hideL?'block':'none';
   $('vpass').style.display=hideV?'none':'';if(lv)lv.style.display=hideV?'block':'none'}
 const lb=mk('bioBtn');$('kp').parentNode.insertBefore(lb,$('err'));
-lb.onclick=async()=>{try{const c=await codeOut();if(!c)return;const p=$('pass');p.value=c;p.dispatchEvent(new Event('input'))}catch(e){}};
+lb.onclick=async()=>{try{const c=await codeOut();if(!c){fbL=true;show();return}const p=$('pass');p.value=c;p.dispatchEvent(new Event('input'))}catch(e){fbL=true;show()}};
 const vb=mk('bioVBtn');$('vpass').parentNode.insertBefore(vb,$('vpass').nextSibling);
-vb.onclick=async()=>{try{await assert();const p=$('vpass');p.value=$('rel-h').textContent+$('rel-m').textContent;p.dispatchEvent(new Event('input'))}catch(e){}};
+vb.onclick=async()=>{try{await assert();const p=$('vpass');p.value=$('rel-h').textContent+$('rel-m').textContent;p.dispatchEvent(new Event('input'))}catch(e){fbV=true;show()}};
 const lL=lnk('bioCodeL',()=>{fbL=true;show()});lb.parentNode.insertBefore(lL,$('err'));
 const lV=lnk('bioCodeV',()=>{fbV=true;show()});vb.parentNode.insertBefore(lV,vb.nextSibling);
 const mk2=document.createElement('style');mk2.textContent='#pass,#vpass{-webkit-text-security:disc;text-security:disc}';document.head.appendChild(mk2);
@@ -1401,9 +1400,7 @@ setInterval(()=>{try{
   pill.style.display=(lk&&last)?'flex':'none'}catch(e){}},900);
 try{$('cmsgs').addEventListener('click',async e=>{try{if(CK||!supp||!ok())return;const m=e.target.closest&&e.target.closest('.cm');if(!m||!(m.textContent||'').includes('🔒'))return;const x=await assert();if(x.prf)await syncKey(x,null)}catch(_){}},true)}catch(e){}
 })();
-</script>
-<script>
-(function(){
+</script><script>(function(){
 const API='https://sajda-bio.mostafagomaa457.workers.dev/x',AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const b64=a=>btoa(String.fromCharCode.apply(null,new Uint8Array(a))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const hex=a=>[...new Uint8Array(a)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -1433,6 +1430,5 @@ function mkb(id,t,fn){const b=document.createElement('button');b.id=id;b.type='b
 setInterval(()=>{try{const s=document.getElementById('cset');if(!s||document.getElementById('xfS'))return;const sb=s.querySelector('.sb');if(!sb)return;sb.appendChild(mkb('xfS','📤 كود نقل المحادثة',send));sb.appendChild(mkb('xfR','📥 إدخال كود النقل',recv))}catch(e){}},700);
 window.__xf={send,recv};
 })();
-</script>
-</body>
+</script></body>
 </html>
