@@ -426,6 +426,12 @@ body.admin #lbDel{display:flex}
 #vb .x{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:16px;font-size:1.4rem;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(14,7,9,.85);color:var(--gold);z-index:2}
 body.admin .tile[data-alist],body.admin .reel[data-alist],body.admin #list .row[data-alist],body.admin #amedia .r[data-alist]{cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .dragging{opacity:.55;position:relative;z-index:60;box-shadow:0 10px 28px rgba(0,0,0,.55);cursor:grabbing!important;pointer-events:none}
+#pgnav{background:linear-gradient(180deg,#2b121b 0%,#1a0b11 55%,#10060a 100%);border:1px solid rgba(230,201,143,.5);box-shadow:0 14px 30px rgba(0,0,0,.65),0 3px 0 #0b0407,inset 0 1px 0 rgba(255,236,190,.35),inset 0 -3px 6px rgba(0,0,0,.6);transform-style:preserve-3d}
+#pgnav button{position:relative;transform:perspective(220px) translateZ(0) rotateX(0);filter:grayscale(.45) opacity(.8) drop-shadow(0 3px 2px rgba(0,0,0,.7));background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.18));box-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,236,190,.18);transition:transform .28s cubic-bezier(.3,1.4,.4,1),box-shadow .28s,filter .28s,background .28s}
+#pgnav button.on{background:linear-gradient(180deg,rgba(255,226,160,.38),rgba(230,201,143,.12));box-shadow:0 5px 0 rgba(120,88,30,.9),0 12px 14px rgba(0,0,0,.6),0 0 14px rgba(230,201,143,.35),inset 0 0 0 1px rgba(246,222,170,.85),inset 0 1px 0 rgba(255,246,214,.6);filter:drop-shadow(0 5px 3px rgba(0,0,0,.65));transform:perspective(220px) translateY(-6px) translateZ(14px) rotateX(10deg) scale(1.08)}
+#pgnav button:active{transform:perspective(220px) translateY(1px) translateZ(0) rotateX(-8deg) scale(.95);box-shadow:0 1px 0 rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.5)}
+#pgnav button.on:active{transform:perspective(220px) translateY(-2px) translateZ(6px) rotateX(-6deg) scale(1.02)}
+@media (prefers-reduced-motion:reduce){#pgnav button{transition:none}}
 /* year card: 3D champagne toast */
 #yrCard .em{perspective:700px;width:auto;height:auto;border:0;background:none;border-radius:0;margin:0 auto 6px;display:block}
 .fl3{width:220px;height:165px;display:block;margin:-4px auto 0;overflow:visible;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5));transform-style:preserve-3d}
