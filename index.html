@@ -1301,7 +1301,7 @@ function openVb(v){if(!v)return;let o=$('vb');if(!o){o=document.createElement('d
  const vd=o.querySelector('video');vd.src=v.currentSrc||v.src;if(v.poster)vd.poster=v.poster;
  document.querySelectorAll('video').forEach(x=>{if(x!==vd)x.pause()});try{stopAudio()}catch(e){}try{$('odAudio').pause()}catch(e){}
  document.body.style.overflow='hidden';
- o.style.display='flex';if(!vbOpenH){try{history.pushState({ovl:'v'},'');vbOpenH=true}catch(e){}}
+ o.style.display='flex';try{(o.requestFullscreen||o.webkitRequestFullscreen||function(){}).call(o)}catch(e){}if(!vbOpenH){try{history.pushState({ovl:'v'},'');vbOpenH=true}catch(e){}}
  try{vd.currentTime=v.currentTime||0}catch(e){}vd.play().catch(()=>{})}
 let vbOpenH=false,lbOpenH=false;
 function hideVb(){const o=$('vb');if(!o)return;const vd=o.querySelector('video');vd.pause();vd.removeAttribute('src');vd.load();o.style.display='none';document.body.style.overflow=''}
