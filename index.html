@@ -432,6 +432,7 @@ body.admin .tile[data-alist],body.admin .reel[data-alist],body.admin #list .row[
 #pgnav button:active{transform:perspective(220px) translateY(1px) translateZ(0) rotateX(-8deg) scale(.95);box-shadow:0 1px 0 rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.5)}
 #pgnav button.on:active{transform:perspective(220px) translateY(-2px) translateZ(6px) rotateX(-6deg) scale(1.02)}
 @media (prefers-reduced-motion:reduce){#pgnav button{transition:none}}
+body:not(.admin) .upc,body:not(.admin) .row.upc{display:none!important}
 /* year card: 3D champagne toast */
 #yrCard .em{perspective:700px;width:auto;height:auto;border:0;background:none;border-radius:0;margin:0 auto 6px;display:block}
 .fl3{width:220px;height:165px;display:block;margin:-4px auto 0;overflow:visible;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5));transform-style:preserve-3d}
