@@ -1354,11 +1354,21 @@ async function codeOut(){
   return new TextDecoder().decode(d)}
 function mk(id,css){const b=document.createElement('button');b.id=id;b.type='button';b.textContent='🔐';b.style.cssText='display:none;margin:10px auto 0;padding:8px 18px;font-size:22px;background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:14px;color:inherit;cursor:pointer;'+(css||'');return b}
 let supp=false;
-function show(){const on=supp&&ok();const a=$('bioBtn'),b=$('bioVBtn');if(a)a.style.display=on?'block':'none';if(b)b.style.display=on&&rec()?'block':'none'}
+let fbL=false,fbV=false;
+function lnk(id,fn){const l=document.createElement('button');l.id=id;l.type='button';l.textContent='استخدم الكود';l.style.cssText='display:none;margin:14px auto 0;background:none;border:0;color:inherit;opacity:.65;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer';l.onclick=fn;return l}
+function show(){const on=supp&&ok(),en=on&&!!rec();const a=$('bioBtn'),b=$('bioVBtn'),la=$('bioCodeL'),lv=$('bioCodeV');
+  const hideL=en&&!fbL,hideV=en&&!fbV;
+  if(a){a.style.display=on?'block':'none';a.style.fontSize=hideL?'44px':'22px';a.style.padding=hideL?'14px 34px':'8px 18px'}
+  if(b){b.style.display=en?'block':'none';b.style.fontSize=hideV?'44px':'22px'}
+  if(hideL)$('kp').style.setProperty('display','none','important');else $('kp').style.removeProperty('display');$('pass').style.display=hideL?'none':'';if(la)la.style.display=hideL?'block':'none';
+  $('vpass').style.display=hideV?'none':'';if(lv)lv.style.display=hideV?'block':'none'}
 const lb=mk('bioBtn');$('kp').parentNode.insertBefore(lb,$('err'));
 lb.onclick=async()=>{try{const c=await codeOut();if(!c)return;const p=$('pass');p.value=c;p.dispatchEvent(new Event('input'))}catch(e){}};
 const vb=mk('bioVBtn');$('vpass').parentNode.insertBefore(vb,$('vpass').nextSibling);
 vb.onclick=async()=>{try{await assert();const p=$('vpass');p.value=$('rel-h').textContent+$('rel-m').textContent;p.dispatchEvent(new Event('input'))}catch(e){}};
+const lL=lnk('bioCodeL',()=>{fbL=true;show()});lb.parentNode.insertBefore(lL,$('err'));
+const lV=lnk('bioCodeV',()=>{fbV=true;show()});vb.parentNode.insertBefore(lV,vb.nextSibling);
+const mk2=document.createElement('style');mk2.textContent='#pass,#vpass{-webkit-text-security:disc;text-security:disc}';document.head.appendChild(mk2);
 plat().then(v=>{supp=v;show()});
 let last='';$('pass').addEventListener('input',()=>{const c=($('pass').value||'').replace(/[^0-9]/g,'');if(c.length>=6)last=c},true);
 const pill=document.createElement('div');pill.id='bioPill';pill.style.cssText='display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:99999;align-items:center;gap:6px;background:rgba(20,20,30,.92);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:4px 6px 4px 14px;font-size:15px;color:#fff;direction:rtl';
