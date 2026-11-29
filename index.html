@@ -1210,7 +1210,7 @@ setInterval(()=>{if(!amD)return;
 document.querySelectorAll('body>section').forEach(sc=>new MutationObserver(()=>amSaveBar()).observe(sc,{attributes:true,attributeFilter:['class']}));
 /* ===== video viewer: swipe-up / double-tap / X to close ===== */
 let vbTx=0,vbTy=0,vbLT=0,vbLX=0,vbLY=0;
-function openVb(v){if(!v)return;let o=$('vb');if(!o){o=document.createElement('div');o.id='vb';o.innerHTML='<button class="x" type="button">✕</button><video controls playsinline webkit-playsinline></video>';document.body.appendChild(o);o.querySelector('.x').onclick=closeVb;
+function openVb(v){if(!v)return;let o=$('vb');if(!o){o=document.createElement('div');o.id='vb';o.innerHTML='<button class="x" type="button">✕</button><video controls playsinline webkit-playsinline></video>';document.body.appendChild(o);o.querySelector('.x').onclick=()=>closeVb();
  o.addEventListener('touchstart',e=>{const t=e.changedTouches[0];vbTx=t.clientX;vbTy=t.clientY},{passive:true});
  o.addEventListener('touchmove',e=>{const t=e.changedTouches[0];const dx=t.clientX-vbTx,dy=t.clientY-vbTy;
   if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){e.preventDefault();if(dy<-70)closeVb()}},{passive:false});
@@ -1221,12 +1221,13 @@ function openVb(v){if(!v)return;let o=$('vb');if(!o){o=document.createElement('d
    vbLT=now;vbLX=t.clientX;vbLY=t.clientY}},{passive:true})}
  const vd=o.querySelector('video');vd.src=v.currentSrc||v.src;if(v.poster)vd.poster=v.poster;
  document.querySelectorAll('video').forEach(x=>{if(x!==vd)x.pause()});try{stopAudio()}catch(e){}try{$('odAudio').pause()}catch(e){}
- o.style.display='flex';try{vd.currentTime=v.currentTime||0}catch(e){}vd.play().catch(()=>{})}
+ o.style.display='flex';if(!vbOpenH){try{history.pushState({ovl:'v'},'');vbOpenH=true}catch(e){}}
+ try{vd.currentTime=v.currentTime||0}catch(e){}vd.play().catch(()=>{})}
 let vbOpenH=false,lbOpenH=false;
 function hideVb(){const o=$('vb');if(!o)return;const vd=o.querySelector('video');vd.pause();vd.removeAttribute('src');vd.load();o.style.display='none'}
 function closeVb(fromPop){hideVb();if(vbOpenH&&!fromPop){vbOpenH=false;try{history.back()}catch(e){}}}
 window.addEventListener('popstate',()=>{if(vbOpenH){vbOpenH=false;hideVb()}if(lbOpenH){lbOpenH=false;const o=$('lb');if(o)o.style.display='none'}});
-if(typeof openLb==='function'&&!openLb._amH){const _o=openLb;openLb=function(i){_o(i);if(!lbOpenH){lbOpenH=true;try{history.pushState({ovl:'p'},'')}catch(e){}}};openLb._amH=1}
+if(typeof openLb==='function'&&!openLb._amH){const _o=openLb;openLb=function(i){_o(i);if(!lbOpenH){try{history.pushState({ovl:'p'},'');lbOpenH=true}catch(e){}}};openLb._amH=1}
 if(typeof closeLb==='function'&&!closeLb._amH){const _c=closeLb;closeLb=function(fromPop){_c();if(lbOpenH&&!fromPop){lbOpenH=false;try{history.back()}catch(e){}}};closeLb._amH=1}
 /* ===== photo viewer: swipe-up / double-tap to close (horizontal swipe still navigates) ===== */
 let lbTx=0,lbTy=0,lbLT=0;
