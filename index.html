@@ -749,7 +749,7 @@ async function loadChat(){const a=await DB.msgs();for(const m of a)m.body=await 
     if(atEnd||!lastN)box.scrollTop=box.scrollHeight;lastN=a.length}
   const unread=a.filter(m=>m.who!==ROLE&&m.ts>seen).length;
   if(chatOn){seen=Date.now();LS('sg_seen_'+ROLE,seen);$('fbd').style.display='none'}else{$('fbd').textContent=unread;$('fbd').style.display=unread?'flex':'none'}}
-function openChat(){chatOn=true;document.body.classList.add('chatopen');document.body.style.overflow='hidden';$('chat').classList.add('open');loadChat();setTimeout(()=>{const b=$('cmsgs');b.scrollTop=b.scrollHeight},60)}
+function openChat(){initKeyP.then(()=>{if(!CK&&!window._noKeyTold){window._noKeyTold=1;setTimeout(()=>amToast('الرسايل هتفضل مقفولة على الموبايل ده. زامن المفتاح من موبايلك التاني: ⚙️ ثم 📲'),600)}});chatOn=true;document.body.classList.add('chatopen');document.body.style.overflow='hidden';$('chat').classList.add('open');loadChat();setTimeout(()=>{const b=$('cmsgs');b.scrollTop=b.scrollHeight},60)}
 function fitChat(){const c=$('chat'),v=window.visualViewport;if(!v||!chatOn){c.style.bottom='';c.style.height='';return}
   const kb=window.innerHeight-v.height-v.offsetTop;const kbOpen=window.innerHeight-v.height>120;
   if(kbOpen){c.style.bottom=Math.max(0,kb)+'px';c.style.height=v.height+'px'}else{c.style.bottom='';c.style.height=''}}
@@ -774,7 +774,7 @@ async function sendMedia(f,kind,dur){
   const u=await cmFn({op:'up'});if(!u.url){flashBtn();return}
   const r=await fetch(u.url,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:enc});if(!r.ok){flashBtn();return}
   const m={k:kind,p:u.path,t:f.type||'',n:f.name||'',s:f.size};if(dur)m.d=dur;
-  const eb=await encM('\u0001'+JSON.stringify(m));if(!eb)return;
+  const eb=await encM('\u0001'+JSON.stringify(m));if(!eb){amToast('الشات مقفول على الموبايل ده. زامن المفتاح من موبايلك التاني: ⚙️ ثم 📲');return}
   await DB.send({ts:Date.now(),who:ROLE,body:eb});
   wp();if(ROLE==='a')fetch(CFG.url+'/functions/v1/push',{method:'POST',headers:{apikey:CFG.key,'x-client-info':'d:'+DID+'.'+FP,'Content-Type':'application/json'},body:JSON.stringify({tok:TOK}),keepalive:true}).catch(()=>{});
   lastN=-1;loadChat()}catch(e){flashBtn()}}
@@ -949,12 +949,12 @@ function otherTs(){let t=0;for(const m of MS)if(m.who!==ROLE&&m.id>0&&m.ts>t)t=m
 function scrollEnd(){const b=$('cmsgs');b.scrollTop=b.scrollHeight}
 async function sendText(v,extra){const t0=performance.now();const plain=extra?RPP+JSON.stringify(Object.assign({x:v},extra)):v;
  const tmp={id:-(++PN),ts:Date.now(),who:ROLE,body:plain,pend:1};RAW=(RAW||[]).concat([tmp]);LOCALONLY=true;lastN=-1;await loadChat();scrollEnd();SENDMS.opt=Math.round(performance.now()-t0);
- const eb=await encM(plain);if(!eb){RAW=RAW.filter(x=>x!==tmp);lastN=-1;loadChat();return}
+ const eb=await encM(plain);if(!eb){RAW=RAW.filter(x=>x!==tmp);lastN=-1;loadChat();amToast('الشات مقفول على الموبايل ده. زامن المفتاح من موبايلك التاني: ⚙️ ثم 📲');return}
  const id=await DB.send({body:eb});SENDMS.ack=Math.round(performance.now()-t0);
  wp();if(ROLE==='a')fetch(CFG.url+'/functions/v1/push',{method:'POST',headers:{apikey:CFG.key,'x-client-info':'d:'+DID+'.'+FP,'Content-Type':'application/json'},body:JSON.stringify({tok:TOK}),keepalive:true}).catch(()=>{});
  poke('m');LOCALONLY=false;lastN=-1;await loadChat();scrollEnd()}
 async function optEv(o){const plain=EVP+JSON.stringify(o);RAW=(RAW||[]).concat([{id:-(++PN),ts:Date.now(),who:ROLE,body:plain}]);LOCALONLY=true;lastN=-1;await loadChat();
- const eb=await encM(plain);if(!eb)return;await DB.send({body:eb});poke('m');LOCALONLY=false;lastN=-1;loadChat()}
+ const eb=await encM(plain);if(!eb){amToast('الشات مقفول على الموبايل ده. زامن المفتاح من موبايلك التاني: ⚙️ ثم 📲');return}await DB.send({body:eb});poke('m');LOCALONLY=false;lastN=-1;loadChat()}
 /* overlay on rendered bubbles */
 const _tp=tlPost;tlPost=function(){_tp();overlay()};
 function overlay(){const box=$('cmsgs');[...box.querySelectorAll('.cm')].forEach((d,i)=>{const m=MS[i];if(!m)return;
@@ -1021,12 +1021,13 @@ async function pinFlow(){const has=await DB.rpc('pin_has',{tok:TOK});let old=nul
  for(;;){const n=await padAsk('✨',true);if(!n){padClose();return}const c=await padAsk('✅',true);if(!c){padClose();return}if(n!==c){padShake();continue}
   const r=await DB.rpc('pin_set',{tok:TOK,newpin:n,oldpin:old});padClose();if(r==='ok')LS('sg_pok_'+ROLE,Date.now());return r}}
 /* settings */
-function openSettings(){let s=$('cset');if(!s){s=document.createElement('div');s.id='cset';s.innerHTML='<div class="sh2"><button id="csb" type="button"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="sb"><div id="csav" class="av2"></div><label class="f"><span>👤</span><input id="csn" maxlength="30" autocomplete="off"></label><label class="f"><span>💬</span><input id="csi" maxlength="80" autocomplete="off"></label><button id="csok" type="button">✓</button><button id="cspin" type="button" class="row">🔒</button></div><input type="file" id="csf" accept="image/*" hidden>';document.body.appendChild(s);
+function openSettings(){let s=$('cset');if(!s){s=document.createElement('div');s.id='cset';s.innerHTML='<div class="sh2"><button id="csb" type="button"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="sb"><div id="csav" class="av2"></div><label class="f"><span>👤</span><input id="csn" maxlength="30" autocomplete="off"></label><label class="f"><span>💬</span><input id="csi" maxlength="80" autocomplete="off"></label><button id="csok" type="button">✓</button><button id="cspin" type="button" class="row">🔒</button><button id="csync" type="button" class="row">📲</button></div><input type="file" id="csf" accept="image/*" hidden>';document.body.appendChild(s);
   $('csb').onclick=()=>{s.style.display='none'};
   $('csav').onclick=()=>$('csf').click();
   $('csf').onchange=async()=>{const f=$('csf').files[0];if(!f)return;const d=await photoSq(f);if(d){const p=Object.assign({},PROF[ROLE]||{},{ph:d});await saveProf(p);fillSet()}};
   $('csok').onclick=async()=>{const p=Object.assign({},PROF[ROLE]||{},{n:$('csn').value.trim().slice(0,30),bio:$('csi').value.trim().slice(0,80)});await saveProf(p);$('csok').textContent='✅';setTimeout(()=>$('csok').textContent='✓',1200)};
-  $('cspin').onclick=async()=>{const r=await pinFlow();$('cspin').textContent=r==='ok'?'🔒✅':(r?'🔒❌':'🔒');setTimeout(()=>$('cspin').textContent='🔒',2000)}}
+  $('cspin').onclick=async()=>{const r=await pinFlow();$('cspin').textContent=r==='ok'?'🔒✅':(r?'🔒❌':'🔒');setTimeout(()=>$('cspin').textContent='🔒',2000)}
+  $('csync').onclick=async()=>{const k=LS('sg_k');if(!k){amToast('مفيش مفتاح شات على الموبايل ده');return}const u=location.origin+location.pathname+'#k='+k;try{await navigator.clipboard.writeText(u);amToast('اللينك اتنسخ ✅ ابعته لموبايلك التاني وافتحه هناك')}catch(e){prompt('انسخ اللينك ده:',u)}}}
  s.style.display='flex';fillSet()}
 function fillSet(){const p=PROF[ROLE]||{};$('csn').value=p.n||(ROLE==='a'?'Mostafa':'Sagda');$('csi').value=p.bio||'';const a=$('csav');a.style.backgroundImage=p.ph?'url('+p.ph+')':(ROLE==='s'?'url(face.webp)':'');a.textContent=p.ph||ROLE==='s'?'':'M'}
 function openPins(){PMODE='p';$('cpanel').classList.add('open');$('cph').textContent='';$('cpsel').style.display='none';const b=$('cpb');b.textContent='';const n=document.createElement('div');n.className='cpr';n.style.cursor='default';n.textContent='📌 '+PINS.length;b.appendChild(n);PINS.slice().reverse().map(i=>MS.find(m=>m.id===i)).filter(Boolean).forEach(m=>b.appendChild(rowFor(m)))}
