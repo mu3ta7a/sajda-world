@@ -1327,6 +1327,7 @@ const b64=a=>btoa(String.fromCharCode.apply(null,new Uint8Array(a))),ub=s=>Uint8
 const hex=a=>[...new Uint8Array(a)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const rec=()=>{try{return JSON.parse(LS.getItem(K)||'null')}catch(e){return null}};
+try{if(LS.getItem('sg_bio_x')==='1')LS.removeItem('sg_bio_x')}catch(e){}
 try{const o=rec();if(o&&o.v!==2)LS.removeItem(K);LS.removeItem('sg_bio_no')}catch(e){}
 async function plat(){try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){return false}}
 async function assert(){
@@ -1358,7 +1359,7 @@ async function enroll(code){
   const blob=b64(new Uint8Array([...iv,...new Uint8Array(ct)]));
   const r=await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({i:id,blob,tok:code})});
   if(!r.ok){const x=new Error('server');x.name='ServerErr'+r.status;throw x}
-  LS.setItem(K,JSON.stringify({v:2,m:'prf',id}));await syncKey({id,prf},code);show()}
+  LS.setItem(K,JSON.stringify({v:2,m:'prf',id}));LS.removeItem('sg_bio_bad');await syncKey({id,prf},code);show()}
 async function codeOut(){
   const x=await assert();if(!x.prf)return null;
   const r=await fetch(API+'?i='+x.id);if(!r.ok)return null;
@@ -1370,14 +1371,14 @@ function mk(id,css){const b=document.createElement('button');b.id=id;b.type='but
 let supp=false;
 let fbL=false,fbV=false;
 function lnk(id,fn){const l=document.createElement('button');l.id=id;l.type='button';l.textContent='استخدم الكود';l.style.cssText='display:none;margin:14px auto 0;background:none;border:0;color:inherit;opacity:.65;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer';l.onclick=fn;return l}
-function show(){const on=supp&&ok(),en=on&&!!rec();const a=$('bioBtn'),b=$('bioVBtn'),la=$('bioCodeL'),lv=$('bioCodeV');
+function show(){const on=supp&&ok(),en=on&&!!rec()&&!LS.getItem('sg_bio_bad');const a=$('bioBtn'),b=$('bioVBtn'),la=$('bioCodeL'),lv=$('bioCodeV');
   const hideL=en&&!fbL,hideV=en&&!fbV;
   if(a){a.style.display=on?'block':'none';a.style.fontSize=hideL?'44px':'22px';a.style.padding=hideL?'14px 34px':'8px 18px'}
   if(b){b.style.display=on?'block':'none';b.style.fontSize=hideV?'44px':'22px'}
   if(hideL)$('kp').style.setProperty('display','none','important');else $('kp').style.removeProperty('display');$('pass').style.display=hideL?'none':'';if(la)la.style.display=hideL?'block':'none';
   $('vpass').style.display=hideV?'none':'';if(lv)lv.style.display=hideV?'block':'none'}
 const lb=mk('bioBtn');$('kp').parentNode.insertBefore(lb,$('err'));
-lb.onclick=async()=>{try{const c=await codeOut();if(!c){fbL=true;show();return}const p=$('pass');p.value=c;p.dispatchEvent(new Event('input'))}catch(e){fbL=true;show()}};
+lb.onclick=async()=>{try{const c=await codeOut();if(!c){LS.setItem('sg_bio_bad','1');fbL=true;show();return}LS.removeItem('sg_bio_bad');const p=$('pass');p.value=c;p.dispatchEvent(new Event('input'))}catch(e){LS.setItem('sg_bio_bad','1');fbL=true;show()}};
 const vb=mk('bioVBtn');$('vpass').parentNode.insertBefore(vb,$('vpass').nextSibling);
 vb.onclick=async()=>{try{await assert();const p=$('vpass');p.value=$('rel-h').textContent+$('rel-m').textContent;p.dispatchEvent(new Event('input'))}catch(e){fbV=true;show()}};
 const lL=lnk('bioCodeL',()=>{fbL=true;show()});lb.parentNode.insertBefore(lL,$('err'));
@@ -1393,9 +1394,9 @@ px.onclick=()=>{LS.setItem('sg_bio_x','1');pill.style.display='none'};
 pb.onclick=async()=>{const code=last||($('pass').value||'').replace(/[^0-9]/g,'');
   if(!code){alert('اكتب الكود مرة وادخل الأول');return}
   try{await enroll(code);pill.style.display='none';alert('تم تفعيل البصمة ✅ هتشتغل على أي متصفح أو جهاز عليه نفس الـ iCloud')}
-  catch(e){if(e&&e.name==='NoPRF'){LS.setItem('sg_bio_x','1');pill.style.display='none';alert('البصمة مش مدعومة على المتصفح ده، كمّلي بالكود عادي 🙏')}else alert('تعذر تفعيل البصمة: '+(e&&e.name||'error'))}};
+  catch(e){if(e&&e.name==='NoPRF'){LS.setItem('sg_bio_x','2');pill.style.display='none';alert('البصمة مش مدعومة على المتصفح ده، كمّلي بالكود عادي 🙏')}else alert('تعذر تفعيل البصمة: '+(e&&e.name||'error'))}};
 setInterval(()=>{try{
-  if(rec()||LS.getItem('sg_bio_x')||!ok()||!supp){pill.style.display='none';return}
+  if((rec()&&!LS.getItem('sg_bio_bad'))||LS.getItem('sg_bio_x')||!ok()||!supp){pill.style.display='none';return}
   const lk=getComputedStyle($('lock')).display==='none';
   pill.style.display=(lk&&last)?'flex':'none'}catch(e){}},900);
 try{$('cmsgs').addEventListener('click',async e=>{try{if(CK||!supp||!ok())return;const m=e.target.closest&&e.target.closest('.cm');if(!m||!(m.textContent||'').includes('🔒'))return;const x=await assert();if(x.prf)await syncKey(x,null)}catch(_){}},true)}catch(e){}
