@@ -579,7 +579,7 @@ const FACE='face.webp';$('pubImg').src=FACE;$('heroImg').src=FACE;
 (function(){const yrC=document.getElementById('yrCard'),ramC=document.getElementById('ramCard'),yrS=document.getElementById('yrsec');
 function cz(){try{const o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'numeric',day:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(p=>{if(p.type!=='literal')o[p.type]=+p.value});return o}catch(e){const d=new Date();return{year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate(),second:d.getSeconds()}}}
 function isRam(){if(typeof window.__RAM!=='undefined')return!!window.__RAM;try{const m=+new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{timeZone:'Africa/Cairo',month:'numeric'}).format(new Date());if(m>=1&&m<=12)return m===9}catch(e){}return true}
-function tick(){const o=cz();const adm=(typeof ROLE!=='undefined'&&ROLE==='a');const on=adm||(o.month===1&&o.day===1);
+function tick(){const o=cz();let adm=false;try{adm=(ROLE==='a')}catch(e){}const on=adm||(o.month===1&&o.day===1);
 if(yrC&&on)yrC.querySelectorAll('.yr').forEach(e=>e.textContent=o.year);
 if(ramC)ramC.style.display=(adm||isRam())?'':'none';
 if(yrS){const secs=[...document.querySelectorAll('body>section')];const yi=secs.indexOf(yrS);const nb=document.querySelectorAll('#pgnav button')[yi];if(nb)nb.style.display=on?'':'none';
