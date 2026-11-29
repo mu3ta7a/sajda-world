@@ -1331,8 +1331,14 @@ try{if(LS.getItem('sg_bio_x')==='1')LS.removeItem('sg_bio_x')}catch(e){}
 try{const o=rec();if(o&&o.v!==2)LS.removeItem(K);LS.removeItem('sg_bio_no')}catch(e){}
 async function plat(){try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){return false}}
 async function assert(){
-  const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:SALT}}}}});
-  const e=a.getClientExtensionResults();return {id:hex(await crypto.subtle.digest('SHA-256',a.rawId)),prf:e.prf&&e.prf.results&&e.prf.results.first||null}}
+  const g=async(allow)=>{const pk={challenge:rnd(32),userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:SALT}}}};
+    if(allow){pk.allowCredentials=[{type:'public-key',id:allow,transports:['internal','hybrid']}];pk.extensions={prf:{evalByCredential:{[b64u(allow)]:{first:SALT}}}}}
+    const a=await navigator.credentials.get({publicKey:pk});const e=a.getClientExtensionResults();
+    return {raw:a.rawId,id:hex(await crypto.subtle.digest('SHA-256',a.rawId)),prf:e.prf&&e.prf.results&&e.prf.results.first||null}};
+  let x=await g(null);
+  if(!x.prf){try{const y=await g(x.raw);if(y.prf)x=y}catch(e){}}
+  return {id:x.id,prf:x.prf}}
+const b64u=a=>btoa(String.fromCharCode.apply(null,new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function aes(prf){return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',prf),'AES-GCM',false,['encrypt','decrypt'])}
 const KAPI=API.replace(/\/b$/,'/k');
 async function kkey(prf){const l=new TextEncoder().encode('chat-key-v1'),m=new Uint8Array(prf.byteLength+l.length);m.set(new Uint8Array(prf));m.set(l,prf.byteLength);return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',m),'AES-GCM',false,['encrypt','decrypt'])}
@@ -1361,10 +1367,10 @@ async function enroll(code){
   if(!r.ok){const x=new Error('server');x.name='ServerErr'+r.status;throw x}
   LS.setItem(K,JSON.stringify({v:2,m:'prf',id}));LS.removeItem('sg_bio_bad');await syncKey({id,prf},code);show()}
 async function codeOut(){
-  const x=await assert();if(!x.prf)return null;
-  const r=await fetch(API+'?i='+x.id);if(!r.ok)return null;
+  const x=await assert();if(!x.prf)throw Object.assign(new Error('x'),{name:'E_PRF'});
+  const r=await fetch(API+'?i='+x.id);if(!r.ok)throw Object.assign(new Error('x'),{name:r.status===404?'E_NONE':'E_NET'});
   const j=await r.json();const raw=ub(j.blob);
-  const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},await aes(x.prf),raw.slice(12));
+  let d;try{d=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},await aes(x.prf),raw.slice(12))}catch(e){throw Object.assign(new Error('x'),{name:'E_DEC'})}
   if(!rec())LS.setItem(K,JSON.stringify({v:2,m:'prf',id:x.id}));
   const code=new TextDecoder().decode(d);await syncKey(x,code);return code}
 function mk(id,css){const b=document.createElement('button');b.id=id;b.type='button';b.textContent='🔐';b.style.cssText='display:none;margin:10px auto 0;padding:8px 18px;font-size:22px;background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:14px;color:inherit;cursor:pointer;'+(css||'');return b}
@@ -1378,7 +1384,7 @@ function show(){const on=supp&&ok(),en=on&&!!rec()&&!LS.getItem('sg_bio_bad');co
   if(hideL)$('kp').style.setProperty('display','none','important');else $('kp').style.removeProperty('display');$('pass').style.display=hideL?'none':'';if(la)la.style.display=hideL?'block':'none';
   $('vpass').style.display=hideV?'none':'';if(lv)lv.style.display=hideV?'block':'none'}
 const lb=mk('bioBtn');$('kp').parentNode.insertBefore(lb,$('err'));
-lb.onclick=async()=>{try{const c=await codeOut();if(!c){LS.setItem('sg_bio_bad','1');fbL=true;show();return}LS.removeItem('sg_bio_bad');const p=$('pass');p.value=c;p.dispatchEvent(new Event('input'))}catch(e){LS.setItem('sg_bio_bad','1');fbL=true;show()}};
+lb.onclick=async()=>{try{const c=await codeOut();if(!c)throw Object.assign(new Error('x'),{name:'E_PRF'});LS.removeItem('sg_bio_bad');const p=$('pass');p.value=c;p.dispatchEvent(new Event('input'))}catch(e){LS.setItem('sg_bio_bad','1');fbL=true;show();const n=e&&e.name,M={E_PRF:'الجهاز مرجّعش مفتاح البصمة. اكتب الكود العادي وفعّل البصمة من جديد.',E_NONE:'البصمة دي مش متسجلة عندنا. اكتب الكود العادي وفعّل البصمة من جديد.',E_NET:'مفيش اتصال بالسيرفر. اكتب الكود العادي.',E_DEC:'البصمة القديمة مش متوافقة. اكتب الكود العادي وفعّل البصمة من جديد.'};if(M[n])alert(M[n]);else if(n&&n!=='NotAllowedError'&&n!=='AbortError')alert('تعذّر استخدام البصمة ('+n+'). اكتب الكود العادي.')}};
 const vb=mk('bioVBtn');$('vpass').parentNode.insertBefore(vb,$('vpass').nextSibling);
 vb.onclick=async()=>{try{await assert();const p=$('vpass');p.value=$('rel-h').textContent+$('rel-m').textContent;p.dispatchEvent(new Event('input'))}catch(e){fbV=true;show()}};
 const lL=lnk('bioCodeL',()=>{fbL=true;show()});lb.parentNode.insertBefore(lL,$('err'));
