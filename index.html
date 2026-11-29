@@ -1321,36 +1321,45 @@ if(typeof openAdm==='function'&&!openAdm._amS){const _o=openAdm;openAdm=function
 </script>
 <script>
 (function(){
-const LS=localStorage,K='sg_bio';
+const LS=localStorage,K='sg_bio',API='https://sajda-bio.mostafagomaa457.workers.dev/b';
+const SALT=new TextEncoder().encode('sagda-world-bio-unlock-v2');
 const ok=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.crypto&&crypto.subtle&&location.protocol==='https:');
 const b64=a=>btoa(String.fromCharCode.apply(null,new Uint8Array(a))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=a=>[...new Uint8Array(a)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const rec=()=>{try{return JSON.parse(LS.getItem(K)||'null')}catch(e){return null}};
+try{const o=rec();if(o&&o.v!==2)LS.removeItem(K);LS.removeItem('sg_bio_no')}catch(e){}
 async function plat(){try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){return false}}
-async function get(id,salt){
-  const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:ub(id)}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
-  const e=a.getClientExtensionResults();return e.prf&&e.prf.results&&e.prf.results.first||null}
+async function assert(){
+  const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:SALT}}}}});
+  const e=a.getClientExtensionResults();return {id:hex(await crypto.subtle.digest('SHA-256',a.rawId)),prf:e.prf&&e.prf.results&&e.prf.results.first||null}}
 async function aes(prf){return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',prf),'AES-GCM',false,['encrypt','decrypt'])}
 async function enroll(code){
-  const salt=rnd(32);
-  const cr=await navigator.credentials.create({publicKey:{rp:{name:'Sagda'},user:{id:rnd(16),name:'sagda',displayName:'Sagda'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
-  const id=b64(cr.rawId),r={id,salt:b64(salt)};
+  const cr=await navigator.credentials.create({publicKey:{rp:{name:'Sagda'},user:{id:rnd(16),name:'sagda',displayName:'Sagda'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'required',requireResidentKey:true},timeout:60000,extensions:{prf:{eval:{first:SALT}}}}});
   const e=cr.getClientExtensionResults();let prf=e.prf&&e.prf.results&&e.prf.results.first||null;
-  if(!prf&&e.prf&&e.prf.enabled){try{prf=await get(id,salt)}catch(x){}}
-  if(prf){const iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(prf),new TextEncoder().encode(code));r.m='prf';r.iv=b64(iv);r.ct=b64(ct)}
-  else{const x=new Error('no prf');x.name='NoPRF';throw x}
-  LS.setItem(K,JSON.stringify(r));show()}
-async function codeOut(){const r=rec();if(!r)return null;const p=await get(r.id,ub(r.salt));
-  if(r.m==='prf'){if(!p)return null;const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(r.iv)},await aes(p),ub(r.ct));return new TextDecoder().decode(d)}
-  return null}
+  const id=hex(await crypto.subtle.digest('SHA-256',cr.rawId));
+  if(!prf&&e.prf&&e.prf.enabled){try{const x=await assert();if(x.id===id)prf=x.prf}catch(x){}}
+  if(!prf){const x=new Error('no prf');x.name='NoPRF';throw x}
+  const iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(prf),new TextEncoder().encode(code));
+  const blob=b64(new Uint8Array([...iv,...new Uint8Array(ct)]));
+  const r=await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({i:id,blob,tok:code})});
+  if(!r.ok){const x=new Error('server');x.name='ServerErr'+r.status;throw x}
+  LS.setItem(K,JSON.stringify({v:2,m:'prf',id}));show()}
+async function codeOut(){
+  const x=await assert();if(!x.prf)return null;
+  const r=await fetch(API+'?i='+x.id);if(!r.ok)return null;
+  const j=await r.json();const raw=ub(j.blob);
+  const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},await aes(x.prf),raw.slice(12));
+  if(!rec())LS.setItem(K,JSON.stringify({v:2,m:'prf',id:x.id}));
+  return new TextDecoder().decode(d)}
 function mk(id,css){const b=document.createElement('button');b.id=id;b.type='button';b.textContent='🔐';b.style.cssText='display:none;margin:10px auto 0;padding:8px 18px;font-size:22px;background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:14px;color:inherit;cursor:pointer;'+(css||'');return b}
-function show(){const on=!!rec()&&ok();const a=$('bioBtn'),b=$('bioVBtn');if(a)a.style.display=on?'block':'none';if(b)b.style.display=on?'block':'none'}
+let supp=false;
+function show(){const on=supp&&ok();const a=$('bioBtn'),b=$('bioVBtn');if(a)a.style.display=on?'block':'none';if(b)b.style.display=on&&rec()?'block':'none'}
 const lb=mk('bioBtn');$('kp').parentNode.insertBefore(lb,$('err'));
 lb.onclick=async()=>{try{const c=await codeOut();if(!c)return;const p=$('pass');p.value=c;p.dispatchEvent(new Event('input'))}catch(e){}};
 const vb=mk('bioVBtn');$('vpass').parentNode.insertBefore(vb,$('vpass').nextSibling);
-vb.onclick=async()=>{try{const r=rec();if(!r)return;await get(r.id,ub(r.salt));const p=$('vpass');p.value=$('rel-h').textContent+$('rel-m').textContent;p.dispatchEvent(new Event('input'))}catch(e){}};
-show();
-LS.removeItem('sg_bio_no');try{const o=rec();if(o&&o.m!=='prf')LS.removeItem(K)}catch(e){}
+vb.onclick=async()=>{try{await assert();const p=$('vpass');p.value=$('rel-h').textContent+$('rel-m').textContent;p.dispatchEvent(new Event('input'))}catch(e){}};
+plat().then(v=>{supp=v;show()});
 let last='';$('pass').addEventListener('input',()=>{const c=($('pass').value||'').replace(/[^0-9]/g,'');if(c.length>=6)last=c},true);
 const pill=document.createElement('div');pill.id='bioPill';pill.style.cssText='display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:99999;align-items:center;gap:6px;background:rgba(20,20,30,.92);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:4px 6px 4px 14px;font-size:15px;color:#fff;direction:rtl';
 const pb=document.createElement('button');pb.type='button';pb.textContent='🔐 تفعيل البصمة';pb.style.cssText='background:none;border:0;color:inherit;font:inherit;padding:8px 6px;cursor:pointer';
@@ -1359,13 +1368,12 @@ pill.appendChild(pb);pill.appendChild(px);document.body.appendChild(pill);
 px.onclick=()=>{LS.setItem('sg_bio_x','1');pill.style.display='none'};
 pb.onclick=async()=>{const code=last||($('pass').value||'').replace(/[^0-9]/g,'');
   if(!code){alert('اكتب الكود مرة وادخل الأول');return}
-  try{await enroll(code);pill.style.display='none';alert('تم تفعيل البصمة ✅')}catch(e){if(e&&e.name==='NoPRF'){LS.setItem('sg_bio_x','1');pill.style.display='none';alert('البصمة مش مدعومة على المتصفح ده، كمّلي بالكود عادي 🙏')}else alert('تعذر تفعيل البصمة: '+(e&&e.name||'error'))}};
-let supp=null;setInterval(async()=>{try{
-  const o=rec();if(o&&o.m!=='prf'){LS.removeItem(K);show()}
-  if(rec()||LS.getItem('sg_bio_x')||!ok()){pill.style.display='none';return}
-  if(supp===null)supp=await plat();
+  try{await enroll(code);pill.style.display='none';alert('تم تفعيل البصمة ✅ هتشتغل على أي متصفح أو جهاز عليه نفس الـ iCloud')}
+  catch(e){if(e&&e.name==='NoPRF'){LS.setItem('sg_bio_x','1');pill.style.display='none';alert('البصمة مش مدعومة على المتصفح ده، كمّلي بالكود عادي 🙏')}else alert('تعذر تفعيل البصمة: '+(e&&e.name||'error'))}};
+setInterval(()=>{try{
+  if(rec()||LS.getItem('sg_bio_x')||!ok()||!supp){pill.style.display='none';return}
   const lk=getComputedStyle($('lock')).display==='none';
-  pill.style.display=(supp&&lk&&last)?'flex':'none'}catch(e){}},900);
+  pill.style.display=(lk&&last)?'flex':'none'}catch(e){}},900);
 })();
 </script>
 </body>
