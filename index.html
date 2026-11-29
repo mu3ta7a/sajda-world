@@ -585,7 +585,8 @@ if(ramC)ramC.style.display=isRam()?'':'none';
 if(yrS){const secs=[...document.querySelectorAll('body>section')];const yi=secs.indexOf(yrS);const nb=document.querySelectorAll('#pgnav button')[yi];if(nb)nb.style.display=on?'':'none';
 if(!on&&yrS.classList.contains('pgon')){const hb=document.querySelectorAll('#pgnav button')[0];if(hb)hb.click()}}}
 function arm(){const o=cz();setTimeout(()=>{tick();arm()},(60-(o.second||0))*1000+80)}
-tick();arm();document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})})();
+tick();arm();document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+new MutationObserver(()=>{if(document.getElementById('pgnav')&&!tick._n){tick._n=1;tick()}}).observe(document.documentElement,{childList:true,subtree:true})})();
 
 /* lock screen */
 let unlocked=false,motherMode=false;
