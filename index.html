@@ -493,7 +493,7 @@ body.admin .tile[data-alist],body.admin .reel[data-alist],body.admin #list .row[
 
 <section id="moments"><div class="letters">
 <article class="letter l1 rv" id="ramCard"><div class="em lanw"><div class="str"></div><div class="sw"><div class="lp"><div class="tp"></div><div class="cap ct"></div><div class="f" style="--i:0"></div><div class="f" style="--i:1"></div><div class="f" style="--i:2"></div><div class="f" style="--i:3"></div><div class="f" style="--i:4"></div><div class="f" style="--i:5"></div><div class="cap cb"></div><div class="ts"></div></div></div></div><h3>رمضانك جنة يا روح قلبي 🌙</h3><p>حبيبتي وبنتي وصحبتي ونور عيني يا سجودتي ✨<br>كل سنة وإنتي طيبة وكل سنة وإنتي الأقرب لقلبي وروحي يا عيوني والله ورمضان كريم عليكي يا أغلى حاجة في حياتي.<br>رمضان السنة دي مختلف عشان إنتي فيه حتى لو بعيد عني بالمسافة بس والله إنتي معايا في كل لحظة في تفكيري وفي دماغي وفي كل خطوة.<br>كل سنة وإنتي مالية عليا حياتي كل سنة وإنتي سجدة قلبي اللي بكتفي بيها عن الدنيا كلها ربنا يجمعنا على خير قريب أوي يا حبيبتي.</p></article>
-<article class="letter l2 rv"><div class="em"><svg class="flutes" viewBox="0 0 160 130" aria-hidden="true"><defs>
+<article class="letter l2 rv" id="yrCard"><div class="em"><svg class="flutes" viewBox="0 0 160 130" aria-hidden="true"><defs>
 <linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset=".35" stop-color="#e6c98f" stop-opacity=".35"/><stop offset=".7" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#e6c98f" stop-opacity=".7"/></linearGradient>
 <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e3a8"/><stop offset=".6" stop-color="#e2b95e"/><stop offset="1" stop-color="#b07f2c"/></linearGradient>
 <linearGradient id="fm" x1="0" x2="1"><stop offset="0" stop-color="#8a6320"/><stop offset=".45" stop-color="#f6e2a4"/><stop offset="1" stop-color="#8a6320"/></linearGradient>
@@ -572,8 +572,11 @@ let lp=0;const li=setInterval(()=>{lp=Math.min(100,lp+5+Math.random()*9);$('lbar
 const FACE='face.webp';$('pubImg').src=FACE;$('heroImg').src=FACE;
 (function(){let r=true;try{const m=+new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).format(new Date());if(m>=1&&m<=12)r=(m===9)}catch(e){}
 if(typeof window.__RAM!=='undefined')r=window.__RAM;if(!r){const c=document.getElementById('ramCard');if(c)c.remove()}})();
-const yr=new Date().getFullYear()+((new Date().getMonth()===11)?1:0);
-document.querySelectorAll('.yr').forEach(e=>e.textContent=yr);
+(function(){const card=document.getElementById('yrCard');if(!card)return;
+function cz(){try{const o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'numeric',day:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(p=>{if(p.type!=='literal')o[p.type]=+p.value});return o}catch(e){const d=new Date();return{year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate(),second:d.getSeconds()}}}
+function tick(){const o=cz();const on=(o.month===1&&o.day===1);card.style.display=on?'':'none';if(on)card.querySelectorAll('.yr').forEach(e=>e.textContent=o.year)}
+function arm(){const o=cz();setTimeout(()=>{tick();arm()},(60-(o.second||0))*1000+80)}
+tick();arm();document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})})();
 
 /* lock screen */
 let unlocked=false,motherMode=false;
