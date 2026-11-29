@@ -1350,10 +1350,21 @@ lb.onclick=async()=>{try{const c=await codeOut();if(!c)return;const p=$('pass');
 const vb=mk('bioVBtn');$('vpass').parentNode.insertBefore(vb,$('vpass').nextSibling);
 vb.onclick=async()=>{try{const r=rec();if(!r)return;await get(r.id,ub(r.salt));const p=$('vpass');p.value=$('rel-h').textContent+$('rel-m').textContent;p.dispatchEvent(new Event('input'))}catch(e){}};
 show();
-let asked=false;const t=setInterval(async()=>{try{if(asked||typeof done==='undefined'||!done||!unlocked)return;asked=true;clearInterval(t);
-  if(ROLE==='a'||rec()||LS.getItem('sg_bio_no')||!ok()||!(await plat()))return;
-  const code=($('pass').value||'').replace(/[^0-9]/g,'');if(!code)return;
-  if(confirm('تفعيل الدخول بالبصمة / الوجه على الجهاز ده؟')){try{await enroll(code)}catch(e){LS.setItem('sg_bio_no','1')}}else LS.setItem('sg_bio_no','1')}catch(e){}},700);
+LS.removeItem('sg_bio_no');
+let last='';$('pass').addEventListener('input',()=>{const c=($('pass').value||'').replace(/[^0-9]/g,'');if(c.length>=6)last=c},true);
+const pill=document.createElement('div');pill.id='bioPill';pill.style.cssText='display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:99999;align-items:center;gap:6px;background:rgba(20,20,30,.92);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:4px 6px 4px 14px;font-size:15px;color:#fff;direction:rtl';
+const pb=document.createElement('button');pb.type='button';pb.textContent='🔐 تفعيل البصمة';pb.style.cssText='background:none;border:0;color:inherit;font:inherit;padding:8px 6px;cursor:pointer';
+const px=document.createElement('button');px.type='button';px.textContent='✕';px.setAttribute('aria-label','close');px.style.cssText='background:none;border:0;color:inherit;font:inherit;padding:8px 10px;opacity:.7;cursor:pointer';
+pill.appendChild(pb);pill.appendChild(px);document.body.appendChild(pill);
+px.onclick=()=>{LS.setItem('sg_bio_x','1');pill.style.display='none'};
+pb.onclick=async()=>{const code=last||($('pass').value||'').replace(/[^0-9]/g,'');
+  if(!code){alert('اكتب الكود مرة وادخل الأول');return}
+  try{await enroll(code);pill.style.display='none';alert('تم تفعيل البصمة ✅')}catch(e){alert('تعذر تفعيل البصمة: '+(e&&e.name||'error'))}};
+let supp=null;setInterval(async()=>{try{
+  if(rec()||LS.getItem('sg_bio_x')||!ok()){pill.style.display='none';return}
+  if(supp===null)supp=await plat();
+  const lk=getComputedStyle($('lock')).display==='none';
+  pill.style.display=(supp&&lk&&last)?'flex':'none'}catch(e){}},900);
 })();
 </script>
 </body>
