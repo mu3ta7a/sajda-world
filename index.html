@@ -1334,6 +1334,21 @@ async function assert(){
   const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:SALT}}}}});
   const e=a.getClientExtensionResults();return {id:hex(await crypto.subtle.digest('SHA-256',a.rawId)),prf:e.prf&&e.prf.results&&e.prf.results.first||null}}
 async function aes(prf){return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',prf),'AES-GCM',false,['encrypt','decrypt'])}
+const KAPI=API.replace(/\/b$/,'/k');
+async function kkey(prf){const l=new TextEncoder().encode('chat-key-v1'),m=new Uint8Array(prf.byteLength+l.length);m.set(new Uint8Array(prf));m.set(l,prf.byteLength);return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',m),'AES-GCM',false,['encrypt','decrypt'])}
+async function syncKey(x,code){try{
+  const k=LS.getItem('sg_k');let kv=null;try{kv=JSON.parse(k)}catch(e){}
+  if(kv){if(!code)return;const tag=x.id.slice(0,12)+':'+kv.slice(0,10);if(LS.getItem('sg_kup')===tag)return;
+    const iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await kkey(x.prf),new TextEncoder().encode(kv));
+    const r=await fetch(KAPI,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({i:x.id,blob:b64(new Uint8Array([...iv,...new Uint8Array(ct)])),tok:code})});
+    if(r.ok)LS.setItem('sg_kup',tag)}
+  else{const r=await fetch(KAPI+'?i='+x.id);if(!r.ok)return;const raw=ub((await r.json()).blob);
+    const kk=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},await kkey(x.prf),raw.slice(12)));
+    if(!/^[A-Za-z0-9_-]{43}$/.test(kk))return;
+    LS.setItem('sg_k',JSON.stringify(kk));CK=await crypto.subtle.importKey('raw',b64u2(kk),'AES-GCM',false,['encrypt','decrypt']);
+    for(const q in decC){if(decC[q]==='🔒')delete decC[q]}
+    try{if(typeof chatOn!=='undefined'&&chatOn)loadChat()}catch(e){}}
+}catch(e){}}
 async function enroll(code){
   const cr=await navigator.credentials.create({publicKey:{rp:{name:'Sagda'},user:{id:rnd(16),name:'sagda',displayName:'Sagda'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'required',requireResidentKey:true},timeout:60000,extensions:{prf:{eval:{first:SALT}}}}});
   const e=cr.getClientExtensionResults();let prf=e.prf&&e.prf.results&&e.prf.results.first||null;
@@ -1344,14 +1359,14 @@ async function enroll(code){
   const blob=b64(new Uint8Array([...iv,...new Uint8Array(ct)]));
   const r=await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({i:id,blob,tok:code})});
   if(!r.ok){const x=new Error('server');x.name='ServerErr'+r.status;throw x}
-  LS.setItem(K,JSON.stringify({v:2,m:'prf',id}));show()}
+  LS.setItem(K,JSON.stringify({v:2,m:'prf',id}));await syncKey({id,prf},code);show()}
 async function codeOut(){
   const x=await assert();if(!x.prf)return null;
   const r=await fetch(API+'?i='+x.id);if(!r.ok)return null;
   const j=await r.json();const raw=ub(j.blob);
   const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},await aes(x.prf),raw.slice(12));
   if(!rec())LS.setItem(K,JSON.stringify({v:2,m:'prf',id:x.id}));
-  return new TextDecoder().decode(d)}
+  const code=new TextDecoder().decode(d);await syncKey(x,code);return code}
 function mk(id,css){const b=document.createElement('button');b.id=id;b.type='button';b.textContent='🔐';b.style.cssText='display:none;margin:10px auto 0;padding:8px 18px;font-size:22px;background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:14px;color:inherit;cursor:pointer;'+(css||'');return b}
 let supp=false;
 let fbL=false,fbV=false;
@@ -1384,6 +1399,7 @@ setInterval(()=>{try{
   if(rec()||LS.getItem('sg_bio_x')||!ok()||!supp){pill.style.display='none';return}
   const lk=getComputedStyle($('lock')).display==='none';
   pill.style.display=(lk&&last)?'flex':'none'}catch(e){}},900);
+try{$('cmsgs').addEventListener('click',async e=>{try{if(CK||!supp||!ok())return;const m=e.target.closest&&e.target.closest('.cm');if(!m||!(m.textContent||'').includes('🔒'))return;const x=await assert();if(x.prf)await syncKey(x,null)}catch(_){}},true)}catch(e){}
 })();
 </script>
 </body>
