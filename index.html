@@ -1359,7 +1359,7 @@ function lnk(id,fn){const l=document.createElement('button');l.id=id;l.type='but
 function show(){const on=supp&&ok(),en=on&&!!rec();const a=$('bioBtn'),b=$('bioVBtn'),la=$('bioCodeL'),lv=$('bioCodeV');
   const hideL=en&&!fbL,hideV=en&&!fbV;
   if(a){a.style.display=on?'block':'none';a.style.fontSize=hideL?'44px':'22px';a.style.padding=hideL?'14px 34px':'8px 18px'}
-  if(b){b.style.display=en?'block':'none';b.style.fontSize=hideV?'44px':'22px'}
+  if(b){b.style.display=on?'block':'none';b.style.fontSize=hideV?'44px':'22px'}
   if(hideL)$('kp').style.setProperty('display','none','important');else $('kp').style.removeProperty('display');$('pass').style.display=hideL?'none':'';if(la)la.style.display=hideL?'block':'none';
   $('vpass').style.display=hideV?'none':'';if(lv)lv.style.display=hideV?'block':'none'}
 const lb=mk('bioBtn');$('kp').parentNode.insertBefore(lb,$('err'));
