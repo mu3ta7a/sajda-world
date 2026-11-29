@@ -1338,11 +1338,11 @@ async function enroll(code){
   const e=cr.getClientExtensionResults();let prf=e.prf&&e.prf.results&&e.prf.results.first||null;
   if(!prf&&e.prf&&e.prf.enabled){try{prf=await get(id,salt)}catch(x){}}
   if(prf){const iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(prf),new TextEncoder().encode(code));r.m='prf';r.iv=b64(iv);r.ct=b64(ct)}
-  else{r.m='gate';r.c=btoa(code)}
+  else{const x=new Error('no prf');x.name='NoPRF';throw x}
   LS.setItem(K,JSON.stringify(r));show()}
 async function codeOut(){const r=rec();if(!r)return null;const p=await get(r.id,ub(r.salt));
   if(r.m==='prf'){if(!p)return null;const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(r.iv)},await aes(p),ub(r.ct));return new TextDecoder().decode(d)}
-  return atob(r.c)}
+  return null}
 function mk(id,css){const b=document.createElement('button');b.id=id;b.type='button';b.textContent='🔐';b.style.cssText='display:none;margin:10px auto 0;padding:8px 18px;font-size:22px;background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:14px;color:inherit;cursor:pointer;'+(css||'');return b}
 function show(){const on=!!rec()&&ok();const a=$('bioBtn'),b=$('bioVBtn');if(a)a.style.display=on?'block':'none';if(b)b.style.display=on?'block':'none'}
 const lb=mk('bioBtn');$('kp').parentNode.insertBefore(lb,$('err'));
@@ -1350,7 +1350,7 @@ lb.onclick=async()=>{try{const c=await codeOut();if(!c)return;const p=$('pass');
 const vb=mk('bioVBtn');$('vpass').parentNode.insertBefore(vb,$('vpass').nextSibling);
 vb.onclick=async()=>{try{const r=rec();if(!r)return;await get(r.id,ub(r.salt));const p=$('vpass');p.value=$('rel-h').textContent+$('rel-m').textContent;p.dispatchEvent(new Event('input'))}catch(e){}};
 show();
-LS.removeItem('sg_bio_no');
+LS.removeItem('sg_bio_no');try{const o=rec();if(o&&o.m!=='prf')LS.removeItem(K)}catch(e){}
 let last='';$('pass').addEventListener('input',()=>{const c=($('pass').value||'').replace(/[^0-9]/g,'');if(c.length>=6)last=c},true);
 const pill=document.createElement('div');pill.id='bioPill';pill.style.cssText='display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:99999;align-items:center;gap:6px;background:rgba(20,20,30,.92);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:4px 6px 4px 14px;font-size:15px;color:#fff;direction:rtl';
 const pb=document.createElement('button');pb.type='button';pb.textContent='🔐 تفعيل البصمة';pb.style.cssText='background:none;border:0;color:inherit;font:inherit;padding:8px 6px;cursor:pointer';
@@ -1359,8 +1359,9 @@ pill.appendChild(pb);pill.appendChild(px);document.body.appendChild(pill);
 px.onclick=()=>{LS.setItem('sg_bio_x','1');pill.style.display='none'};
 pb.onclick=async()=>{const code=last||($('pass').value||'').replace(/[^0-9]/g,'');
   if(!code){alert('اكتب الكود مرة وادخل الأول');return}
-  try{await enroll(code);pill.style.display='none';alert('تم تفعيل البصمة ✅')}catch(e){alert('تعذر تفعيل البصمة: '+(e&&e.name||'error'))}};
+  try{await enroll(code);pill.style.display='none';alert('تم تفعيل البصمة ✅')}catch(e){if(e&&e.name==='NoPRF'){LS.setItem('sg_bio_x','1');pill.style.display='none';alert('البصمة مش مدعومة على المتصفح ده، كمّلي بالكود عادي 🙏')}else alert('تعذر تفعيل البصمة: '+(e&&e.name||'error'))}};
 let supp=null;setInterval(async()=>{try{
+  const o=rec();if(o&&o.m!=='prf'){LS.removeItem(K);show()}
   if(rec()||LS.getItem('sg_bio_x')||!ok()){pill.style.display='none';return}
   if(supp===null)supp=await plat();
   const lk=getComputedStyle($('lock')).display==='none';
