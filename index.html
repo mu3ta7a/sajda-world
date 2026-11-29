@@ -1402,5 +1402,37 @@ setInterval(()=>{try{
 try{$('cmsgs').addEventListener('click',async e=>{try{if(CK||!supp||!ok())return;const m=e.target.closest&&e.target.closest('.cm');if(!m||!(m.textContent||'').includes('🔒'))return;const x=await assert();if(x.prf)await syncKey(x,null)}catch(_){}},true)}catch(e){}
 })();
 </script>
+<script>
+(function(){
+const API='https://sajda-bio.mostafagomaa457.workers.dev/x',AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const b64=a=>btoa(String.fromCharCode.apply(null,new Uint8Array(a))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=a=>[...new Uint8Array(a)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z2-9]/g,'');
+async function ident(c){return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sagda-xfer-id:'+c)))}
+async function akey(c){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('sagda-xfer-key'),iterations:150000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function send(){
+  let kv=null;try{kv=JSON.parse(localStorage.getItem('sg_k'))}catch(e){}
+  if(!kv){amToast('مفيش مفتاح شات على الموبايل ده');return}
+  if(!TOK){amToast('ادخل بالكود الأول');return}
+  const r=crypto.getRandomValues(new Uint8Array(12));let c='';r.forEach(x=>c+=AL[x%32]);
+  const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await akey(c),new TextEncoder().encode(kv));
+  const res=await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({i:await ident(c),blob:b64(new Uint8Array([...iv,...new Uint8Array(ct)])),tok:TOK})});
+  if(!res.ok){amToast('تعذر إنشاء الكود، جرب تاني');return}
+  prompt('كود النقل (يشتغل مرة واحدة ولمدة 10 دقايق). اكتبه على الموبايل التاني:',c.replace(/(.{4})(?=.)/g,'$1-'))}
+async function recv(){
+  const v=prompt('اكتب كود النقل من الموبايل التاني:');if(v===null)return;const c=norm(v);
+  if(c.length!==12){amToast('الكود غلط');return}
+  try{const res=await fetch(API+'?i='+await ident(c));if(!res.ok){amToast('الكود غلط أو انتهى');return}
+    const raw=ub((await res.json()).blob);
+    const kk=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},await akey(c),raw.slice(12)));
+    if(!/^[A-Za-z0-9_-]{43}$/.test(kk)){amToast('الكود غلط');return}
+    localStorage.setItem('sg_k',JSON.stringify(kk));CK=await crypto.subtle.importKey('raw',b64u2(kk),'AES-GCM',false,['encrypt','decrypt']);
+    for(const q in decC){if(decC[q]==='🔒')delete decC[q]}
+    try{loadChat()}catch(e){}amToast('تم ✅ المحادثة اتفتحت')}catch(e){amToast('الكود غلط أو انتهى')}}
+function mkb(id,t,fn){const b=document.createElement('button');b.id=id;b.type='button';b.className='row';b.textContent=t;b.onclick=fn;return b}
+setInterval(()=>{try{const s=document.getElementById('cset');if(!s||document.getElementById('xfS'))return;const sb=s.querySelector('.sb');if(!sb)return;sb.appendChild(mkb('xfS','📤 كود نقل المحادثة',send));sb.appendChild(mkb('xfR','📥 إدخال كود النقل',recv))}catch(e){}},700);
+window.__xf={send,recv};
+})();
+</script>
 </body>
 </html>
