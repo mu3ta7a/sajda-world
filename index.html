@@ -637,6 +637,7 @@ function isRam(){if(typeof window.__RAM!=='undefined')return!!window.__RAM;try{c
 function tick(){const o=cz();let adm=false;try{adm=(ROLE==='a')}catch(e){}const on=adm||(o.month===1&&o.day===1);
 if(yrC&&on)yrC.querySelectorAll('.yr').forEach(e=>e.textContent=o.year);
 if(ramC)ramC.style.display=(adm||isRam())?'':'none';
+const momS=document.getElementById('moments');if(momS){const secs2=[...document.querySelectorAll('body>section')];const mi=secs2.indexOf(momS);const mb=document.querySelectorAll('#pgnav button')[mi];const ron=adm||isRam();if(mb)mb.style.display=ron?'':'none';if(!ron&&momS.classList.contains('pgon')){const hb2=document.querySelectorAll('#pgnav button')[0];if(hb2)hb2.click()}}
 if(yrS){const secs=[...document.querySelectorAll('body>section')];const yi=secs.indexOf(yrS);const nb=document.querySelectorAll('#pgnav button')[yi];if(nb)nb.style.display=on?'':'none';
 if(!on&&yrS.classList.contains('pgon')){const hb=document.querySelectorAll('#pgnav button')[0];if(hb)hb.click()}}}
 function arm(){const o=cz();setTimeout(()=>{tick();arm()},(60-(o.second||0))*1000+80)}
