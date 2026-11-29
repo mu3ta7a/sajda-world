@@ -390,6 +390,13 @@ input,textarea,select{font-size:16px!important}
 #cnm{display:flex;align-items:center;gap:8px;min-width:0}#cnm #cstk{flex:none;font-size:.75rem}
 body.pg>section:not(.pgon),body.pg>section:not(.pgon) *,body.pg>section:not(.pgon) *::before,body.pg>section:not(.pgon) *::after{animation-play-state:paused!important}
 body.chatopen>section *,body.chatopen #stars *{animation-play-state:paused!important}
+
+#amedia{margin-top:12px;text-align:right}
+#amedia .hd{color:var(--gold);font-size:13px;margin:12px 0 4px;display:flex;align-items:center;gap:8px}
+#amedia .r{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+#amedia .nm{flex:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}
+#amedia .cf{color:#ff6b6b;font-size:12px}
+#amedmsg{font-size:12px;color:var(--gold);min-height:16px;text-align:center;margin-top:6px}
 </style>
 </head>
 <body>
@@ -517,12 +524,13 @@ body.chatopen>section *,body.chatopen #stars *{animation-play-state:paused!impor
 <form id="cform" autocomplete="off"><input type="file" id="cfile" multiple hidden><button type="button" id="cattach" aria-label="attach"><svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l8.9-8.9a3.7 3.7 0 115.2 5.2l-8.9 8.9a1.8 1.8 0 01-2.6-2.6l8.2-8.2"/></svg></button><div id="crec"><button type="button" id="crx" aria-label="cancel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="crt">0:00</span></div><textarea id="cin" rows="1" enterkeyhint="send"></textarea><button type="button" id="cmic" aria-label="voice"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button type="submit" id="csend" aria-label="send"><svg viewBox="0 0 24 24"><path d="M3 20.5v-6.8l11-1.7-11-1.7V3.5L22 12z"/></svg></button></form></div>
 <div id="adm"><button class="x" id="admx" aria-label="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <div class="gate" id="agate"><input id="acode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></div>
-<div class="stats" id="astats"><div class="sg"><div class="sc"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div id="sv">0</div></div><div class="sc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div id="st">0:00</div></div></div><div class="sl" id="slist"></div></div></div>
+<div class="stats" id="astats"><div class="sg"><div class="sc"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div id="sv">0</div></div><div class="sc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div id="st">0:00</div></div></div><div class="sl" id="slist"></div><div id="amedia"></div></div></div>
 <div id="cmenu"><button id="mpin">📌</button><button id="mst">⭐</button></div>
 <div id="lb"><button class="x" onclick="closeLb()">✕</button><img id="lbImg" alt=""></div>
 <script>
 "use strict";
 const DATA={"imgList": ["m:i_a082ee6f-442b-44f5-a262-27aac1018e94.jpeg", "m:i_IMG_7995.jpeg", "m:i_IMG_8007.jpeg", "m:i_IMG_8033.jpeg", "m:i_IMG_8034.jpeg", "m:i_IMG_7994.jpeg", "m:i_IMG_7813.jpeg", "m:i_IMG_8008.jpeg", "m:i_IMG_8009.jpeg", "m:i_IMG_8010.jpeg", "m:i_IMG_8011.jpeg", "m:i_IMG_8012.jpeg", "m:i_IMG_8013.jpeg", "m:i_IMG_8014.jpeg", "m:i_IMG_8015.jpeg", "m:i_IMG_8017.jpeg", "m:i_IMG_8018.jpeg", "m:i_IMG_8019.jpeg", "m:i_IMG_8020.jpeg", "m:i_IMG_8021.jpeg", "m:i_IMG_8022.jpeg", "m:i_IMG_8023.jpeg", "m:i_IMG_8024.jpeg", "m:i_IMG_8025.jpeg", "m:i_IMG_8026.jpeg", "m:i_IMG_8027.jpeg", "m:i_IMG_8028.jpeg", "m:i_IMG_8029.jpeg", "m:i_IMG_8030.jpeg", "m:i_IMG_8031.jpeg", "m:i_IMG_8035.jpeg", "m:i_IMG_8036.jpeg", "m:i_acfaaf9e-bdcf-4a77-a117-c86ed69480f1.jpeg"], "privateVidList": ["m:v_p00.mp4", "m:v_p01.mp4", "m:v_p02.mp4", "m:v_p03.mp4", "m:v_p04.mp4", "m:v_p05.mp4", "m:v_p06.mp4", "m:v_p07.mp4"], "reelsVidList": ["m:v_r00.mp4", "m:v_r01.mp4", "m:v_r02.mp4", "m:v_r03.mp4", "m:v_r04.mp4", "m:v_r05.mp4", "m:v_r06.mp4", "m:v_r07.mp4", "m:v_r08.mp4", "m:v_r09.mp4", "m:v_r10.mp4", "m:v_r11.mp4", "m:v_r12.mp4", "m:v_r13.mp4", "m:v_r14.mp4", "m:v_r15.mp4", "m:v_r16.mp4", "m:v_r17.mp4", "m:v_r18.mp4", "m:v_r19.mp4", "m:v_r20.mp4", "m:v_r21.mp4", "m:v_r22.mp4", "m:v_r23.mp4", "m:v_r24.mp4", "m:v_r25.mp4", "m:v_r26.mp4", "m:v_r27.mp4", "m:v_r28.mp4", "m:v_r29.mp4", "m:v_r30.mp4"], "audioTracks": ["m:a_Converted_10.mp3", "m:a_Converted_11.mp3", "m:a_Converted_12.mp3", "m:a_Converted_13.mp3", "m:a_Converted_14.mp3", "m:a_Converted_15.mp3", "m:a_Converted_16.mp3", "m:a_Converted_17.mp3", "m:a_Converted_18.mp3", "m:a_Converted_19.mp3", "m:a_Converted_2.mp3", "m:a_Converted_20.mp3"]};
+const DATA0=JSON.parse(JSON.stringify(DATA));
 
 const $=id=>document.getElementById(id);
 const T0=document.title;
@@ -560,7 +568,7 @@ async function encUrls(urls,k){try{if(!('serviceWorker' in navigator))return url
 async function getMedia(tok,names){for(let i=0;i<3;i++){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);const o={method:'POST',signal:ac.signal,headers:{apikey:CFG.key,'x-client-info':'d:'+DID+'.'+FP,'Content-Type':'application/json'},body:JSON.stringify({tok,names})};let r=null;try{r=await fetch(CFG.url+'/functions/v1/media2',o)}catch(e1){}if(!r||r.status===404||r.status>=500){r=await fetch(CFG.url+'/functions/v1/media',o)}clearTimeout(tm);if(r.status>=500||r.status===0)throw 0;const j=await r.json();try{if(j&&j.k&&j.urls)j.urls=await encUrls(j.urls,j.k)}catch(_){}return j}catch(e){await new Promise(z=>setTimeout(z,500*(i+1)))}}return {role:null,net:1}}
 function applyMedia(urls){MEDIA=urls||{};if(DATA.imgList&&typeof DATA.imgList[0]==='string'&&DATA.imgList[0].startsWith('m:'))THUMBS=DATA.imgList.map(x=>(MEDIA['t_'+x.slice(2)])||'');const f=x=>{if(typeof x==='string'&&x.startsWith('m:')){const u=MEDIA[x.slice(2)]||'';if(/\.mp4$/.test(x)){const pq=MEDIA['q_'+x.slice(2).replace(/\.mp4$/,'.jpg')];if(pq&&u)VP[u]=pq}return u}return x};for(const k in DATA)DATA[k]=DATA[k].map(f);
   const g=$('odGif');if(MEDIA['i_IMG_5888.gif'])g.src=MEDIA['i_IMG_5888.gif'];
-  const o=$('odAudio');if(MEDIA['a_OUR_DAYS.mp3']){o.src=MEDIA['a_OUR_DAYS.mp3'];o.preload='auto';try{o.load()}catch(e){}}MREADY=true;if(started)buildMediaUI()}
+  const o=$('odAudio');if(MEDIA['a_OUR_DAYS.mp3']){o.src=MEDIA['a_OUR_DAYS.mp3'];o.preload='auto';try{o.load()}catch(e){}}MREADY=true;mergeGHMedia();if(started)buildMediaUI()}
 $('pass').addEventListener('input',async function(){
   const v=this.value.replace(/[^0-9]/g,'');const err=$('err');
   if(!LENS.length||!LENS.includes(v.length)){if(v.length<8&&LENS.length)err.style.opacity=0;return}
@@ -802,10 +810,10 @@ async function showStats(){const a=await DB.visits();$('sv').textContent=a.lengt
   (B.fails||[]).filter(f=>f.n>=3).forEach(f=>{const d=document.createElement('div');d.className='r';const s1=document.createElement('span');s1.textContent='⛔ '+f.ip;const s2=document.createElement('span');s2.textContent=f.n;d.append(s1,s2,mk('🔓',async()=>{await DB.rpc('adm_unblock',{tok:TOK,ip_:f.ip});showStats()}));L.appendChild(d)});
   (B.bans||[]).forEach(x=>{const d=document.createElement('div');d.className='r';const s1=document.createElement('span');s1.textContent=(x.k==='dev'?'📱 ':x.k==='fp'?'🔎 ':'🌐 ')+String(x.v).slice(0,14);d.append(s1,mk('✅',async()=>{await DB.rpc('adm_ban',{tok:TOK,kind:x.k,val:x.v,on_:false});showStats()}));L.appendChild(d)})}
 async function genLink(){const t=await DB.rpc('adm_link',{tok:TOK});if(!t)return;const u=location.origin+location.pathname+'#u='+t;let bx=$('lkbox');if(!bx){bx=document.createElement('div');bx.id='lkbox';bx.style.cssText='position:fixed;left:14px;right:14px;top:30%;z-index:500;padding:16px;border-radius:20px;background:#2a1520;border:1px solid rgba(230,201,143,.4);display:flex;gap:8px;direction:ltr';const i=document.createElement('input');i.readOnly=true;i.style.cssText='flex:1;min-width:0;font-size:16px;background:#120810;color:#e6c98f;border:1px solid rgba(230,201,143,.25);border-radius:12px;padding:10px';const c=document.createElement('button');c.className='ab';c.textContent='📋';const x=document.createElement('button');x.className='ab';x.textContent='✖';x.onclick=()=>{i.value='';bx.remove()};c.onclick=async()=>{try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand('copy')}c.textContent='✅'};bx.append(i,c,x);document.body.appendChild(bx)}bx.querySelector('input').value=u;bx.querySelector('input').select()}
-function openAdm(){$('adm').style.display='block';$('agate').style.display=ROLE==='a'?'none':'flex';$('astats').style.display=ROLE==='a'?'block':'none';if(ROLE==='a')showStats();else setTimeout(()=>$('acode').focus(),100)}
+function openAdm(){$('adm').style.display='block';$('agate').style.display=ROLE==='a'?'none':'flex';$('astats').style.display=ROLE==='a'?'block':'none';if(ROLE==='a'){showStats();renderAdmMedia()}else setTimeout(()=>$('acode').focus(),100)}
 $('admx').onclick=()=>{$('adm').style.display='none'};
 let admT=0;$('acode').addEventListener('input',function(){clearTimeout(admT);const el=this;if(el.value.length<6)return;admT=setTimeout(()=>admGo(el),500)});
-async function admGo(el){const val=el.value;const mm=await getMedia(val);if(mm.role==='a'){applyMedia(mm.urls);TOK=val;ROLE='a';$('lock').style.display='none';document.body.classList.add('ready');initApp();chatStarted=false;startChat('a');showStats();$('agate').style.display='none';$('astats').style.display='block';
+async function admGo(el){const val=el.value;const mm=await getMedia(val);if(mm.role==='a'){applyMedia(mm.urls);TOK=val;ROLE='a';admSwKey();$('lock').style.display='none';document.body.classList.add('ready');initApp();chatStarted=false;startChat('a');showStats();renderAdmMedia();$('agate').style.display='none';$('astats').style.display='block';
   const sb=document.createElement('button');sb.setAttribute('aria-label','stats');sb.style.cssText='position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;z-index:180;border:1px solid var(--line);background:rgba(14,7,9,.85);display:flex;align-items:center;justify-content:center';sb.innerHTML='<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:var(--gold);stroke-width:2;fill:none;stroke-linecap:round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';sb.onclick=openAdm;document.body.appendChild(sb)}
   else{el.classList.add('shake');setTimeout(()=>{el.classList.remove('shake');el.value=''},400)}}
 if(location.hash==='#admin')setTimeout(openAdm,0);
@@ -1039,6 +1047,73 @@ function build(){if(built)return;built=true;
 })();
 </script>
 <script>(function(){const box=document.getElementById('cmsgs'),chat=document.getElementById('chat');if(!box||!chat)return;const c=document.createElement('div');c.id='cdc';const sp=document.createElement('span');c.appendChild(sp);chat.appendChild(c);let tm=0,lastL='';
- box.addEventListener('scroll',()=>{const top=box.getBoundingClientRect().top;let f=null;for(const d of box.children){if(!d.dataset||!d.dataset.id)continue;if(d.getBoundingClientRect().bottom>top+4){f=d;break}}if(!f)return;const m=MS.find(z=>z.id===Number(f.dataset.id));if(!m)return;const dt=new Date(m.ts),l=dayLbl(m.ts);if(l!==lastL){lastL=l;sp.textContent=l;const old=c.querySelector('svg');if(old)old.remove();if(dt.getDate()===13&&dt.getMonth()===10){const n='http://www.w3.org/2000/svg',sv=document.createElementNS(n,'svg');sv.setAttribute('viewBox','0 0 24 24');const pa=document.createElementNS(n,'path');pa.setAttribute('d','M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z');sv.appendChild(pa);c.appendChild(sv)}}c.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>c.classList.remove('on'),1300)},{passive:true})})()</script>
+ box.addEventListener('scroll',()=>{const top=box.getBoundingClientRect().top;let f=null;for(const d of box.children){if(!d.dataset||!d.dataset.id)continue;if(d.getBoundingClientRect().bottom>top+4){f=d;break}}if(!f)return;const m=MS.find(z=>z.id===Number(f.dataset.id));if(!m)return;const dt=new Date(m.ts),l=dayLbl(m.ts);if(l!==lastL){lastL=l;sp.textContent=l;const old=c.querySelector('svg');if(old)old.remove();if(dt.getDate()===13&&dt.getMonth()===10){const n='http://www.w3.org/2000/svg',sv=document.createElementNS(n,'svg');sv.setAttribute('viewBox','0 0 24 24');const pa=document.createElementNS(n,'path');pa.setAttribute('d','M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z');sv.appendChild(pa);c.appendChild(sv)}}c.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>c.classList.remove('on'),1300)},{passive:true})})()
+/* ===== sajda admin stage 1: media management ===== */
+const ADM_WORKER='https://sajda-admin.mostafagomaa457.workers.dev';
+let ADMK=null;const GHNAMES=new Set();
+async function admKey(){if(ADMK)return ADMK;const r=await fetch(ADM_WORKER+'/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:TOK})});const j=await r.json();if(!j.k)throw new Error(j.error||'no key');ADMK=j.k;return ADMK}
+async function mergeGHMedia(){try{const r=await fetch(ADM_WORKER+'/media-index');const j=await r.json();let ch=false;for(const n of(j.names||[])){GHNAMES.add(n);if(!(n in MEDIA)){MEDIA[n]='./mm/'+encodeURIComponent(n);ch=true}}
+ for(const k in DATA){const arr=DATA[k];if(!Array.isArray(arr))continue;const d0=DATA0[k]||[];for(let i=0;i<arr.length;i++){if(arr[i]===''&&d0[i]){const n=d0[i].slice(2);if(MEDIA[n]){arr[i]=MEDIA[n];if(/\.mp4$/.test(n)){const pq=MEDIA['q_'+n.replace(/\.mp4$/,'.jpg')];if(pq)VP[MEDIA[n]]=pq}ch=true}}}}
+ if(DATA0.imgList)THUMBS=DATA0.imgList.map(x=>(MEDIA['t_'+x.slice(2)])||'');
+ if(ch&&MREADY&&typeof started!=='undefined'&&started)buildMediaUI()}catch(e){}}
+function admSwKey(){admKey().then(k=>{try{navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({type:'mk',k}))}catch(e){}}).catch(()=>{})}
+async function amEnc(buf,kHex){const iv=crypto.getRandomValues(new Uint8Array(12));const kb=new Uint8Array(kHex.match(/../g).map(x=>parseInt(x,16)));const key=await crypto.subtle.importKey('raw',kb,{name:'AES-GCM'},false,['encrypt']);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf);const out=new Uint8Array(12+ct.byteLength);out.set(iv);out.set(new Uint8Array(ct));return out}
+function u8b64(u){let s='';const CH=32768;for(let i=0;i<u.length;i+=CH)s+=String.fromCharCode.apply(null,u.subarray(i,i+CH));return btoa(s)}
+const AM_LISTS=[['imgList','صور','i_','image/*'],['privateVidList','فيديوهات خاصة','v_','video/mp4'],['reelsVidList','ريلز','v_','video/mp4'],['audioTracks','أغاني','a_','audio/mpeg']];
+const AM_DIRTY={};
+function amMsg(t){const m=$('amedmsg');if(m)m.textContent=t}
+function amSanitize(n){return n.replace(/[^A-Za-z0-9_.-]/g,'_')}
+function amUnique(base){const all=new Set(GHNAMES);for(const[k]of AM_LISTS)for(const x of DATA0[k])all.add(x.slice(2));if(!all.has(base))return base;const dot=base.lastIndexOf('.');const stem=dot>0?base.slice(0,dot):base,ext=dot>0?base.slice(dot):'';for(let i=2;;i++){const c=stem+'-'+i+ext;if(!all.has(c))return c}}
+async function amCommit(ops){const r=await fetch(ADM_WORKER+'/commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:TOK,ops})});const j=await r.json();if(!j.ok)throw new Error(j.error||'commit failed');return j}
+function amPush(list,name){DATA0[list].push('m:'+name);DATA[list].push('./mm/'+encodeURIComponent(name));MEDIA[name]='./mm/'+encodeURIComponent(name);GHNAMES.add(name)}
+function amSplice(list,idx){DATA0[list].splice(idx,1);DATA[list].splice(idx,1)}
+function renderAdmMedia(){const root=$('amedia');if(!root||ROLE!=='a')return;root.innerHTML='';
+ const h=document.createElement('div');h.className='hd';h.textContent='إدارة الميديا';root.appendChild(h);
+ for(const[key,label,prefix,accept]of AM_LISTS){
+  const hd=document.createElement('div');hd.className='hd';hd.textContent=label+' ('+DATA0[key].length+') ';
+  const up=document.createElement('button');up.type='button';up.className='ab';up.textContent='➕ رفع';up.onclick=()=>amPick(key,prefix,accept);hd.appendChild(up);
+  if(AM_DIRTY[key]){const sv=document.createElement('button');sv.type='button';sv.className='ab';sv.textContent='حفظ الترتيب';sv.onclick=()=>amSaveOrder(key);hd.appendChild(sv)}
+  root.appendChild(hd);
+  DATA0[key].forEach((mn,idx)=>{const name=mn.slice(2);
+   const r=document.createElement('div');r.className='r';
+   const nm=document.createElement('span');nm.className='nm';nm.textContent=name;r.appendChild(nm);
+   const mk=(t,f)=>{const b=document.createElement('button');b.type='button';b.className='ab';b.textContent=t;b.onclick=f;return b};
+   if(idx>0)r.appendChild(mk('↑',()=>amMove(key,idx,-1)));
+   if(idx<DATA0[key].length-1)r.appendChild(mk('↓',()=>amMove(key,idx,1)));
+   r.appendChild(mk('🗑',()=>amAskDel(key,idx,r,name)));
+   root.appendChild(r)})}
+ const msg=document.createElement('div');msg.id='amedmsg';root.appendChild(msg)}
+function amMove(key,idx,dir){const j=idx+dir;for(const arr of[DATA0[key],DATA[key]]){const t=arr[idx];arr[idx]=arr[j];arr[j]=t}AM_DIRTY[key]=true;renderAdmMedia()}
+async function amSaveOrder(key){amMsg('بيتحفظ…');try{const names=DATA0[key].slice();await amCommit([{t:'order',list:key,names}]);AM_DIRTY[key]=false;amMsg('اتحفظ ✅');renderAdmMedia()}catch(e){amMsg('حصل خطأ: '+e.message)}}
+function amAskDel(key,idx,row,name){row.innerHTML='';const c=document.createElement('span');c.className='cf';c.textContent='متأكد تمسح '+name+'؟';row.appendChild(c);
+ const yes=document.createElement('button');yes.type='button';yes.className='ab';yes.textContent='امسح';yes.onclick=()=>amDel(key,idx,name);row.appendChild(yes);
+ const no=document.createElement('button');no.type='button';no.className='ab';no.textContent='إلغاء';no.onclick=()=>renderAdmMedia();row.appendChild(no)}
+async function amDel(key,idx,name){amMsg('بيتمسح…');try{const ops=[{t:'remove',list:key,name:'m:'+name}];
+  const extra=['t_'+name];if(/\.mp4$/.test(name))extra.push('q_'+name.replace(/\.mp4$/,'.jpg'));
+  for(const f of[name].concat(extra)){if(GHNAMES.has(f))ops.push({t:'del',path:'m/'+f+'.enc.enc'})}
+  await amCommit(ops);amSplice(key,idx);delete MEDIA[name];amMsg('اتمسح ✅');renderAdmMedia()}catch(e){amMsg('حصل خطأ: '+e.message)}}
+function amPick(key,prefix,accept){const inp=document.createElement('input');inp.type='file';inp.accept=accept;inp.onchange=()=>{if(inp.files&&inp.files[0])amUpload(key,prefix,inp.files[0])};inp.click()}
+async function amThumb(file){const bmp=await createImageBitmap(file);const sc=Math.min(1,500/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);return await new Promise(res=>cv.toBlob(b=>res(b),'image/jpeg',0.85))}
+function amPoster(file){return new Promise((res,rej)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(file);v.onerror=()=>rej(new Error('video load'));v.onloadedmetadata=()=>{v.currentTime=Math.min(0.1,v.duration||0.1)};v.onseeked=()=>{try{const sc=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));const cv=document.createElement('canvas');cv.width=Math.round(v.videoWidth*sc)||2;cv.height=Math.round(v.videoHeight*sc)||2;cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);URL.revokeObjectURL(v.src);cv.toBlob(b=>b?res(b):rej(new Error('poster')),'image/jpeg',0.85)}catch(e){rej(e)}};setTimeout(()=>rej(new Error('poster timeout')),15000)})}
+async function amUpload(key,prefix,file){try{
+ if(file.size>50*1000*1000){amMsg('الملف أكتر من 50MB');return}
+ const isVid=key!=='imgList'&&key!=='audioTracks';
+ if(isVid&&!/\.mp4$/i.test(file.name)){amMsg('MP4 بس للفيديو');return}
+ let name=amUnique(prefix+amSanitize(file.name));
+ amMsg('بيترفع… 0%');
+ const k=await admKey();
+ const buf=await file.arrayBuffer();
+ const enc=await amEnc(buf,k);
+ const ops=[{t:'put',path:'m/'+name+'.enc.enc',b64:u8b64(enc)}];
+ if(key==='imgList'){const tb=await amThumb(file);if(tb){const te=await amEnc(await tb.arrayBuffer(),k);ops.push({t:'put',path:'m/t_'+name+'.enc.enc',b64:u8b64(te)})}}
+ if(isVid){try{const pb=await amPoster(file);if(pb){const qn='q_'+name.replace(/\.mp4$/i,'.jpg');const pe=await amEnc(await pb.arrayBuffer(),k);ops.push({t:'put',path:'m/'+qn+'.enc.enc',b64:u8b64(pe)})}}catch(e){}}
+ ops.push({t:'add',list:key,name:'m:'+name});
+ amMsg('بيترفع…');
+ await amCommit(ops);
+ amPush(key,name);
+ if(key==='imgList'){const tn='t_'+name;MEDIA[tn]='./mm/'+encodeURIComponent(tn);GHNAMES.add(tn)}
+ if(isVid){const qn='q_'+name.replace(/\.mp4$/i,'.jpg');MEDIA[qn]='./mm/'+encodeURIComponent(qn);GHNAMES.add(qn)}
+ amMsg('اترفع ✅');renderAdmMedia()}catch(e){amMsg('حصل خطأ: '+e.message)}}
+</script>
 </body>
 </html>
