@@ -1216,9 +1216,9 @@ let vbTx=0,vbTy=0,vbLT=0,vbLX=0,vbLY=0;
 function openVb(v){if(!v)return;let o=$('vb');if(!o){o=document.createElement('div');o.id='vb';o.innerHTML='<button class="x" type="button">✕</button><video controls playsinline webkit-playsinline></video>';document.body.appendChild(o);o.querySelector('.x').onclick=()=>closeVb();
  o.addEventListener('touchstart',e=>{const t=e.changedTouches[0];vbTx=t.clientX;vbTy=t.clientY},{passive:true});
  o.addEventListener('touchmove',e=>{const t=e.changedTouches[0];const dx=t.clientX-vbTx,dy=t.clientY-vbTy;
-  if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){e.preventDefault();if(dy<-70)closeVb()}},{passive:false});
+  if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){e.preventDefault();if(dy<-70||dy>70)closeVb()}},{passive:false});
  o.addEventListener('touchend',e=>{const t=e.changedTouches[0];const dx=t.clientX-vbTx,dy=t.clientY-vbTy;
-  if(dy<-50&&Math.abs(dy)>Math.abs(dx)){closeVb();return}
+  if((dy<-50||dy>50)&&Math.abs(dy)>Math.abs(dx)){closeVb();return}
   if(Math.abs(dx)<14&&Math.abs(dy)<14){const now=Date.now();const vd=o.querySelector('video');const r=vd.getBoundingClientRect();const onControls=t.clientX>=r.left&&t.clientX<=r.right&&t.clientY>r.bottom-70&&t.clientY<=r.bottom;
    if(!onControls&&e.target.tagName!=='BUTTON'&&now-vbLT<340&&Math.abs(t.clientX-vbLX)<40&&Math.abs(t.clientY-vbLY)<40){vbLT=0;closeVb();return}
    vbLT=now;vbLX=t.clientX;vbLY=t.clientY}},{passive:true})}
@@ -1236,9 +1236,9 @@ if(typeof closeLb==='function'&&!closeLb._amH){const _c=closeLb;closeLb=function
 let lbTx=0,lbTy=0,lbLT=0;
 $('lb').addEventListener('touchstart',e=>{const t=e.changedTouches[0];lbTx=t.clientX;lbTy=t.clientY},{passive:true});
 $('lb').addEventListener('touchmove',e=>{const t=e.changedTouches[0];const dx=t.clientX-lbTx,dy=t.clientY-lbTy;
- if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){e.preventDefault();if(dy<-70)closeLb()}},{passive:false});
+ if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){e.preventDefault();if(dy<-70||dy>70)closeLb()}},{passive:false});
 $('lb').addEventListener('touchend',e=>{const t=e.changedTouches[0];const dx=t.clientX-lbTx,dy=t.clientY-lbTy;
- if(dy<-50&&Math.abs(dy)>Math.abs(dx)){closeLb();return}
+ if((dy<-50||dy>50)&&Math.abs(dy)>Math.abs(dx)){closeLb();return}
  if(Math.abs(dx)<14&&Math.abs(dy)<14&&(e.target.id==='lb'||e.target.id==='lbImg')){const now=Date.now();if(now-lbLT<340){lbLT=0;closeLb();return}lbLT=now}},{passive:true});
 if(typeof openAdm==='function'&&!openAdm._amS){const _o=openAdm;openAdm=function(){const r=_o.apply(this,arguments);setTimeout(amSaveBar,80);return r};openAdm._amS=1}
 </script>
