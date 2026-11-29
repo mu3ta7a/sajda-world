@@ -1319,5 +1319,42 @@ $('lb').addEventListener('touchend',e=>{const t=e.changedTouches[0];const dx=t.c
  if(Math.abs(dx)<14&&Math.abs(dy)<14&&(e.target.id==='lb'||e.target.id==='lbImg')){const now=Date.now();if(now-lbLT<340){lbLT=0;closeLb();return}lbLT=now}},{passive:true});
 if(typeof openAdm==='function'&&!openAdm._amS){const _o=openAdm;openAdm=function(){const r=_o.apply(this,arguments);setTimeout(amSaveBar,80);return r};openAdm._amS=1}
 </script>
+<script>
+(function(){
+const LS=localStorage,K='sg_bio';
+const ok=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.crypto&&crypto.subtle&&location.protocol==='https:');
+const b64=a=>btoa(String.fromCharCode.apply(null,new Uint8Array(a))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const rec=()=>{try{return JSON.parse(LS.getItem(K)||'null')}catch(e){return null}};
+async function plat(){try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){return false}}
+async function get(id,salt){
+  const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:ub(id)}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+  const e=a.getClientExtensionResults();return e.prf&&e.prf.results&&e.prf.results.first||null}
+async function aes(prf){return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',prf),'AES-GCM',false,['encrypt','decrypt'])}
+async function enroll(code){
+  const salt=rnd(32);
+  const cr=await navigator.credentials.create({publicKey:{rp:{name:'Sagda'},user:{id:rnd(16),name:'sagda',displayName:'Sagda'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+  const id=b64(cr.rawId),r={id,salt:b64(salt)};
+  const e=cr.getClientExtensionResults();let prf=e.prf&&e.prf.results&&e.prf.results.first||null;
+  if(!prf&&e.prf&&e.prf.enabled){try{prf=await get(id,salt)}catch(x){}}
+  if(prf){const iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(prf),new TextEncoder().encode(code));r.m='prf';r.iv=b64(iv);r.ct=b64(ct)}
+  else{r.m='gate';r.c=btoa(code)}
+  LS.setItem(K,JSON.stringify(r));show()}
+async function codeOut(){const r=rec();if(!r)return null;const p=await get(r.id,ub(r.salt));
+  if(r.m==='prf'){if(!p)return null;const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(r.iv)},await aes(p),ub(r.ct));return new TextDecoder().decode(d)}
+  return atob(r.c)}
+function mk(id,css){const b=document.createElement('button');b.id=id;b.type='button';b.textContent='🔐';b.style.cssText='display:none;margin:10px auto 0;padding:8px 18px;font-size:22px;background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:14px;color:inherit;cursor:pointer;'+(css||'');return b}
+function show(){const on=!!rec()&&ok();const a=$('bioBtn'),b=$('bioVBtn');if(a)a.style.display=on?'block':'none';if(b)b.style.display=on?'block':'none'}
+const lb=mk('bioBtn');$('kp').parentNode.insertBefore(lb,$('err'));
+lb.onclick=async()=>{try{const c=await codeOut();if(!c)return;const p=$('pass');p.value=c;p.dispatchEvent(new Event('input'))}catch(e){}};
+const vb=mk('bioVBtn');$('vpass').parentNode.insertBefore(vb,$('vpass').nextSibling);
+vb.onclick=async()=>{try{const r=rec();if(!r)return;await get(r.id,ub(r.salt));const p=$('vpass');p.value=$('rel-h').textContent+$('rel-m').textContent;p.dispatchEvent(new Event('input'))}catch(e){}};
+show();
+let asked=false;const t=setInterval(async()=>{try{if(asked||typeof done==='undefined'||!done||!unlocked)return;asked=true;clearInterval(t);
+  if(ROLE==='a'||rec()||LS.getItem('sg_bio_no')||!ok()||!(await plat()))return;
+  const code=($('pass').value||'').replace(/[^0-9]/g,'');if(!code)return;
+  if(confirm('تفعيل الدخول بالبصمة / الوجه على الجهاز ده؟')){try{await enroll(code)}catch(e){LS.setItem('sg_bio_no','1')}}else LS.setItem('sg_bio_no','1')}catch(e){}},700);
+})();
+</script>
 </body>
 </html>
